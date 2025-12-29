@@ -30,6 +30,9 @@ Example:
 - Type: `Quantum Mechanics`
 - Resulting deck: `Physics::Quantum Mechanics`
 
+<img width="191" height="200" alt="image" src="https://github.com/user-attachments/assets/d1c2e09d-8864-4dd0-8604-7c55c501087f" />
+
+
 ## Notes
 
 - This add-on does not bypass Anki’s normal deck creation workflow; it uses the standard deck creation dialog.
