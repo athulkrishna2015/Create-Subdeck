@@ -1,4 +1,4 @@
-# [Create Subdeck (Gear Menu) — Anki Add-](https://github.com/athulkrishna2015/Create-Subdeck)on
+# [Create Subdeck (Gear Menu) — Anki Add-on](https://github.com/athulkrishna2015/Create-Subdeck)
 
 Adds a **Create subdeck…** item to the cogwheel (gear) menu on Anki’s *Decks* screen, so a subdeck can be created quickly from the deck selector.
 
