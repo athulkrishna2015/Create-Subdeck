@@ -32,11 +32,16 @@ Example:
 
 <img width="191" height="200" alt="image" src="https://github.com/user-attachments/assets/d1c2e09d-8864-4dd0-8604-7c55c501087f" />
 
-
 ## Notes
 
 - This add-on does not bypass Anki’s normal deck creation workflow; it uses the standard deck creation dialog.
 - The add-on only adds a convenience shortcut to create hierarchical subdecks.
+
+## Support
+
+If you find this add-on useful, please consider supporting its development:
+
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/D1D01W6NQT)
 
 ## License
 
