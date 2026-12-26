@@ -3,7 +3,12 @@ name: Release
 # Publish from a GitHub release: draft first, then publish as the gate.
 # Publishing fires this workflow, which runs tests, rebuilds the .ankiaddon
 # from the tag (version forced to the tag), attaches it to the release and
-# uploads it to AnkiWeb. No asset is attached by hand.
+# uploads it to AnkiWeb. This workflow is the ONLY supported way to produce
+# a release package or an AnkiWeb upload: local builds are smoke tests only
+# and must never be attached to a release or uploaded by hand. Push the tag
+# before drafting (`git push origin vX.Y.Z`) so the tag ref exists; a draft
+# created without it has only a provisional tag and cannot be rehearsed
+# exactly (see "Resolve and validate ref").
 #
 # One-time setup: ANKIWEB_USERNAME / ANKIWEB_PASSWORD secrets, and
 # ANKIWEB_ADDON_ID variable after the first publish (leave unset to create it).
@@ -45,16 +50,28 @@ jobs:
             echo "::error::No ref given. Pass one via workflow_dispatch." >&2
             exit 1
           fi
-          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+          checkout_ref="$ref"
+          echo "tag=$ref" >> "$GITHUB_OUTPUT"
           if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$ref" >/dev/null 2>&1; then
             is_tag=true
+          elif gh release view "$ref" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Draft release whose tag ref was never pushed: GitHub only
+            # creates a provisional tag for drafts, so checkout by tag name
+            # would fail. Fall back to the release's target commitish (a
+            # branch name) and build from there; the version still comes
+            # from the tag name. Push the tag before drafting for an exact
+            # build of the tagged commit.
+            is_tag=true
+            checkout_ref=$(gh release view "$ref" --repo "$GITHUB_REPOSITORY" --json targetCommitish -q .targetCommitish)
+            echo "::warning::'$ref' is a release without a pushed tag ref; checking out '$checkout_ref' instead. Push the tag before drafting for an exact rehearsal."
           elif [ "$DRY_RUN" = "true" ] && gh api "repos/$GITHUB_REPOSITORY/branches/$ref" >/dev/null 2>&1; then
             is_tag=false
             echo "::notice::'$ref' is a branch; rehearsal only, nothing will be published."
           else
-            echo "::error::'$ref' is neither a tag nor a (dry-run) branch." >&2
+            echo "::error::'$ref' is neither a tag, a release, nor a (dry-run) branch. Push the tag first (git push origin $ref), then draft the release against it." >&2
             exit 1
           fi
+          echo "ref=$checkout_ref" >> "$GITHUB_OUTPUT"
           if [ "$is_tag" = "true" ] && ! gh release view "$ref" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             if [ "$DRY_RUN" != "true" ]; then
               echo "::error::No GitHub release for '$ref'. Create one first." >&2
@@ -79,7 +96,7 @@ jobs:
       - name: Derive version
         id: version
         env:
-          TAG: ${{ steps.ref.outputs.ref }}
+          TAG: ${{ steps.ref.outputs.tag }}
           DRY_RUN: ${{ steps.ref.outputs.dry_run }}
         run: |
           set -euo pipefail
@@ -131,7 +148,7 @@ jobs:
         if: steps.ref.outputs.dry_run != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ steps.ref.outputs.ref }}
+          TAG: ${{ steps.ref.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
           ASSET: ${{ steps.build.outputs.asset }}
         run: |
