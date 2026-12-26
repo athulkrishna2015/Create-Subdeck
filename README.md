@@ -10,11 +10,17 @@ Adds a **Create subdeck…** item to the cogwheel (gear) menu on Anki’s *Decks
 
 ## Install
 
+### From AnkiWeb (recommended)
+Install code **664275950** from <https://ankiweb.net/shared/info/664275950>, or in Anki go to **Tools → Add-ons → Get Add-ons…** and paste the code.
+
+### From a `.ankiaddon` file
+Download the `.ankiaddon` from the [latest release](https://github.com/athulkrishna2015/Create-Subdeck/releases/latest), then in Anki go to **Tools → Add-ons → Install from file…** and select it.
+
 ### From source (development)
 1. Download (or clone) this add-on.
-2. Place the add-on folder into Anki’s add-ons directory:
+2. Place the `addon/` folder (containing `__init__.py` and `manifest.json`) into Anki’s add-ons directory:
    - Open Anki → Tools → Add-ons → View Files
-   - Copy the folder containing `__init__.py` into that location
+   - Copy the `addon/` folder into that location
 3. Restart Anki.
 
 ## How to use
